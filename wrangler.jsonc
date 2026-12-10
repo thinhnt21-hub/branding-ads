@@ -1,0 +1,8 @@
+{
+  // Cấu hình Cloudflare Worker phục vụ trang tĩnh Branding Ads Hub
+  "name": "branding-ads",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
