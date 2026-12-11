@@ -110,6 +110,10 @@
 .bd-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mut)}
 .bd-st::before{content:"";width:7px;height:7px;border-radius:50%;background:#b8bfcc}
 .bd-st.on{color:#12924a}.bd-st.on::before{background:#1FA64A}
+.bd-table th.stt{cursor:default;text-align:center;width:48px}
+.bd-table td.stt{text-align:center;color:var(--mut);width:48px}
+.bd-table tr.tot td{position:sticky;bottom:0;z-index:1;font-weight:700;background:#eef2ff;border-top:2px solid #c9d3f5;box-shadow:0 -2px 6px rgba(16,24,40,.06)}
+.bd-table tr.tot:hover td{background:#eef2ff}
 .bd-note{margin:0;color:var(--mut);font-size:14px;padding:20px;border:1px dashed #d5dae5;border-radius:10px;text-align:center}
 
 /* bộ chọn thời gian kiểu Google */
@@ -586,6 +590,7 @@ window.dash = (() => {
           <p>Chọn cấp xem và tình trạng; bấm tiêu đề cột để sắp xếp. Bấm vào một dòng để xem mục tiêu, ngân sách và lịch chạy của chiến dịch.</p>
           <p>Đang chạy: đang bật trên Meta và chưa quá ngày kết thúc. Tạm dừng: đã tắt, bị tắt theo cấp trên hoặc đã kết thúc.</p>
           <p>Tần suất = hiển thị / tiếp cận. CTR = click / hiển thị. CPM = chi phí cho 1.000 lượt hiển thị.</p>
+          <p>Dòng Tổng ở cuối bảng cộng các dòng đang hiện (theo tình trạng và ô tìm kiếm); tỷ lệ ở dòng Tổng tính lại từ tổng.</p>
         </div></details>
         <span class="bd-hint" data-draw="d_count" data-source="detail">—</span>
       </div>
@@ -607,6 +612,7 @@ window.dash = (() => {
       <div class="bd-scroll">
         <table class="bd-table" id="bang-chi-tiet" data-tbl="detail" data-source="detail" data-row-key="id" data-fetchpriority="low">
           <thead><tr>
+            <th class="stt">STT</th>
             <th class="l" data-field="name">Tên</th>
             <th data-field="impressions">Hiển thị</th>
             <th data-field="reach">Tiếp cận</th>
@@ -631,6 +637,8 @@ window.dash = (() => {
           <p>Thông điệp là dòng đầu nội dung bài của quảng cáo chi nhiều nhất trong mã đó; link mở bài viết gốc trên Facebook.</p>
           <p>Đang chạy: còn ít nhất một quảng cáo của mã đó đang chạy.</p>
           <p>Tiếp cận cộng theo từng quảng cáo nên có thể cao hơn số người thực tế.</p>
+          <p><b>Tỷ lệ tương tác</b> = lượt tương tác / lượt hiển thị × 100%. Ví dụ 5.000 tương tác trên 100.000 lượt hiển thị là 5%.</p>
+          <p>Dòng Tổng ở cuối bảng cộng các mã đang hiện (theo tab tình trạng và ô tìm kiếm).</p>
         </div></details>
         <span class="bd-hint" data-draw="c_count" data-source="content">—</span>
       </div>
@@ -648,12 +656,13 @@ window.dash = (() => {
       <div class="bd-scroll bd-content-wrap" hidden>
         <table class="bd-table" id="bang-content" data-tbl="content" data-source="content" data-row-key="code" data-fetchpriority="low">
           <thead><tr>
+            <th class="stt">STT</th>
             <th class="l" data-field="code">Mã content</th>
             <th class="l" data-field="message">Thông điệp</th>
             <th data-field="impressions">Hiển thị</th>
             <th data-field="reach">Tiếp cận</th>
             <th data-field="engagement">Tương tác</th>
-            <th data-field="er">Tỷ lệ TT</th>
+            <th data-field="er" title="Tỷ lệ tương tác = lượt tương tác / lượt hiển thị × 100%">Tỷ lệ tương tác</th>
             <th data-field="clicks">Click</th>
             <th data-field="ctr">CTR</th>
             <th data-field="spend_vnd" aria-sort="descending">Chi phí (đ)</th>
@@ -694,6 +703,7 @@ window.dash = (() => {
           <div class="bd-scroll">
             <table class="bd-table" id="bang-danh-gia" data-tbl="review" data-source="content" data-row-key="code">
               <thead><tr>
+                <th class="stt">STT</th>
                 <th data-field="rank">Hạng</th>
                 <th class="l" data-field="code">Mã content</th>
                 <th class="l" data-field="message">Thông điệp</th>
@@ -720,9 +730,9 @@ window.dash = (() => {
       <div class="bd-hero">
         <h2 class="bd-h1">Order quảng cáo</h2>
         <details class="bd-i"><summary aria-label="Cách dùng">i</summary><div>
-          <p><b>Team PP</b> tạo order (link bài, chương trình, mục tiêu, ngân sách đề xuất) và sửa được khi order còn trạng thái Mới.</p>
+          <p><b>Team PP</b> tạo order (link bài Facebook, link Google Drive hoặc link khác, chương trình, mục tiêu, ngân sách đề xuất) và sửa được khi order còn trạng thái Mới.</p>
           <p><b>Team Digital</b> nhận order, điền mã content khi lên quảng cáo và cập nhật trạng thái Mới → Đang chạy → Tạm dừng.</p>
-          <p><b>Thực tế trên Meta</b>: hệ thống tự khớp order với quảng cáo theo ID bài trong link hoặc theo mã content (dạng C1234M1234), số liệu tính từ 01/08/2026, làm mới mỗi 30 phút. Link dạng /share/… không chứa ID bài nên cần mã content để khớp.</p>
+          <p><b>Thực tế trên Meta</b>: hệ thống tự khớp order với quảng cáo theo ID bài trong link hoặc theo mã content (dạng C1234M1234), số liệu tính từ 01/08/2026, làm mới mỗi 30 phút. Link dạng /share/…, link Drive hoặc link khác không chứa ID bài nên cần mã content để khớp.</p>
         </div></details>
         <button type="button" class="bd-btn pri o-new" id="o-new" hidden>+ Tạo order</button>
       </div>
@@ -756,7 +766,7 @@ window.dash = (() => {
             <th class="l" data-of="ngay_order" aria-sort="descending">Ngày order</th>
             <th class="l" data-of="nhan_su">Nhân sự</th>
             <th class="l" data-of="chuong_trinh">Chương trình / mục tiêu</th>
-            <th class="l" data-of="link_post">Bài viết</th>
+            <th class="l" data-of="link_post">Link post / Drive</th>
             <th data-of="ngan_sach">Ngân sách đề xuất</th>
             <th class="l" data-of="note">Note</th>
             <th class="l" data-of="trang_thai">Trạng thái</th>
@@ -791,7 +801,7 @@ window.dash = (() => {
     <div class="bd-modal-bg" data-close></div>
     <div class="bd-modal-box">
       <button type="button" class="bd-x" data-close aria-label="Đóng">×</button>
-      <div data-draw="camp_pop" data-source="camps camps_b adsets adsets_b"></div>
+      <div data-draw="camp_pop" data-source="camps camps_b adsets adsets_b ads ads_b"></div>
     </div>
   </div>
 
@@ -806,7 +816,7 @@ window.dash = (() => {
           <label class="om-f">Chương trình<input class="ah-i" name="chuong_trinh" list="prog-list" maxlength="60" placeholder="EPL, FTEL30, CTKD TV…" required></label>
           <label class="om-f">Mục tiêu<select class="ah-i" name="muc_tieu" required><option value="">Chọn mục tiêu</option><option>Reach</option><option>Engage</option><option>Traffic</option></select></label>
           <label class="om-f">Đề xuất ngân sách (đ)<input class="ah-i" name="ngan_sach" inputmode="numeric" placeholder="5.000.000" required><small id="om-budget"></small></label>
-          <label class="om-f om-wide">Link post<input class="ah-i" name="link_post" type="url" placeholder="https://www.facebook.com/…/posts/…" required></label>
+          <label class="om-f om-wide">Link post / Drive<input class="ah-i" name="link_post" type="url" placeholder="Link bài Facebook, thư mục Google Drive hoặc link khác (https://…)" required><small>Link không phải bài Facebook cần Digital điền mã content để khớp số liệu Meta</small></label>
           <label class="om-f">Mã content<input class="ah-i" name="ma_content" maxlength="20" placeholder="C1234M1234"><small>Digital điền khi lên quảng cáo</small></label>
           <label class="om-f om-wide">Note<textarea class="ah-i" name="note" rows="3" maxlength="1000"></textarea></label>
         </div>
@@ -1242,6 +1252,13 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
   });
   const opt = (v, f) => v == null ? '—' : f(v);
   const pct = (v) => BD.n2(v) + '%';
+  const sumOf = (rows, k) => d3.sum(rows, (r) => r[k] || 0);
+  const sttTd = (tr, i) => { const c = document.createElement('td'); c.className = 'stt'; c.textContent = String(i + 1); tr.prepend(c); };
+  const totRow = (tb, cells) => {
+    const tr = document.createElement('tr'); tr.className = 'tot';
+    for (const [t, cls] of cells) { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); }
+    tb.append(tr);
+  };
 
   const el$ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const linkEl = (href, text) => {
@@ -1257,13 +1274,13 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
 
   dash.draw('detail_body', (tb) => {
     const d = dash.data('detail');
-    if (d.status === 'loading') return msgRow(tb, 10, 'Đang tải…');
-    if (d.status !== 'ok') return msgRow(tb, 10, d.status === 'error' ? 'Không tải được số liệu chi tiết.' : 'Chưa có số liệu.');
+    if (d.status === 'loading') return msgRow(tb, 11, 'Đang tải…');
+    if (d.status !== 'ok') return msgRow(tb, 11, d.status === 'error' ? 'Không tải được số liệu chi tiết.' : 'Chưa có số liệu.');
     const q = BD.ui.dq;
     const rows = sorted((d.data || []).filter((r) => !q || (r.name + ' ' + r.campaign + ' ' + r.adset + ' ' + (r.program || '')).toLowerCase().includes(q)), BD.ui.sort.detail);
-    if (!rows.length) return msgRow(tb, 10, q ? 'Không có dòng khớp tìm kiếm.' : 'Không có số liệu trong kỳ và bộ lọc này.');
-    tb.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+    if (!rows.length) return msgRow(tb, 11, q ? 'Không có dòng khớp tìm kiếm.' : 'Không có số liệu trong kỳ và bộ lọc này.');
+    tb.replaceChildren(...rows.map((r, i) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id; sttTd(tr, i);
       tr.className = 'go'; tr.tabIndex = 0; tr.title = 'Bấm để xem mục tiêu, ngân sách và lịch chạy của chiến dịch';
       tr.addEventListener('click', () => openPop(r.cid));
       tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') openPop(r.cid); });
@@ -1281,6 +1298,9 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
       td(tr, opt(r.ctr, pct)); td(tr, BD.n0(r.spend_vnd)); td(tr, opt(r.cpm, BD.n0)); td(tr, opt(r.cpe, BD.n0));
       return tr;
     }));
+    const S = (k) => sumOf(rows, k), sp = S('spend_vnd'), im = S('impressions'), re = S('reach'), en = S('engagement'), ck = S('clicks');
+    totRow(tb, [['', 'stt'], ['Tổng (' + BD.n0(rows.length) + ' dòng)', 'l'], [BD.n0(im)], [BD.n0(re)], [re ? BD.n2(im / re) : '—'], [BD.n0(en)], [BD.n0(ck)],
+      [im ? pct(ck / im * 100) : '—'], [BD.n0(sp)], [im ? BD.n0(sp / im * 1000) : '—'], [en ? BD.n0(sp / en) : '—']]);
   });
 
   const contentRows = () => {
@@ -1291,13 +1311,13 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
 
   dash.draw('content_body', (tb) => {
     const d = dash.data('content');
-    if (d.status === 'loading') return msgRow(tb, 11, 'Đang tải…');
-    if (d.status !== 'ok') return msgRow(tb, 11, d.status === 'error' ? 'Không tải được số liệu content.' : 'Chưa có số liệu.');
+    if (d.status === 'loading') return msgRow(tb, 12, 'Đang tải…');
+    if (d.status !== 'ok') return msgRow(tb, 12, d.status === 'error' ? 'Không tải được số liệu content.' : 'Chưa có số liệu.');
     const q = BD.ui.cq;
     const rows = sorted(contentRows().filter((r) => !q || (r.code + ' ' + r.message + ' ' + r.campaigns).toLowerCase().includes(q)), BD.ui.sort.content);
-    if (!rows.length) return msgRow(tb, 11, q ? 'Không có content khớp tìm kiếm.' : 'Không có content trong kỳ và bộ lọc này.');
-    tb.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr'); tr.dataset.key = r.code;
+    if (!rows.length) return msgRow(tb, 12, q ? 'Không có content khớp tìm kiếm.' : 'Không có content trong kỳ và bộ lọc này.');
+    tb.replaceChildren(...rows.map((r, i) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.code; sttTd(tr, i);
       const cc = document.createElement('td'); cc.className = 'l code';
       const cn = document.createElement('span'); cn.textContent = r.code;
       const cs = document.createElement('span'); cs.className = 'bd-small'; cs.append(stEl(r.state));
@@ -1316,6 +1336,9 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
       const lc = document.createElement('td'); lc.className = 'l'; lc.append(linkEl(r.link)); tr.append(lc);
       return tr;
     }));
+    const S = (k) => sumOf(rows, k), sp = S('spend_vnd'), im = S('impressions'), en = S('engagement'), ck = S('clicks');
+    totRow(tb, [['', 'stt'], ['Tổng (' + BD.n0(rows.length) + ' mã)', 'l'], ['', 'l'], [BD.n0(im)], [BD.n0(S('reach'))], [BD.n0(en)], [im ? pct(en / im * 100) : '—'],
+      [BD.n0(ck)], [im ? pct(ck / im * 100) : '—'], [BD.n0(sp)], [en ? BD.n0(sp / en) : '—'], ['', 'l']]);
   });
 
   /* ---------- Đánh giá & đề xuất ---------- */
@@ -1437,12 +1460,12 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
 
   dash.draw('rv_body', (tb) => {
     const o = RV();
-    if (o.status === 'loading') return msgRow(tb, 11, 'Đang tải…');
-    if (o.status !== 'ok') return msgRow(tb, 11, 'Chưa có số liệu.');
-    if (!o.rows.length) return msgRow(tb, 11, 'Chưa có content đủ dữ liệu để so sánh.');
+    if (o.status === 'loading') return msgRow(tb, 12, 'Đang tải…');
+    if (o.status !== 'ok') return msgRow(tb, 12, 'Chưa có số liệu.');
+    if (!o.rows.length) return msgRow(tb, 12, 'Chưa có content đủ dữ liệu để so sánh.');
     const rows = sorted(o.rows, BD.ui.sort.review);
-    tb.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr'); tr.dataset.key = r.code;
+    tb.replaceChildren(...rows.map((r, i) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.code; sttTd(tr, i);
       td(tr, String(r.rank));
       const cc = el$('td', 'l code'); cc.append(el$('span', '', r.code)); const cs = el$('span', 'bd-small'); cs.append(stEl(r.state), ' · ' + r.kind); cc.append(cs); tr.append(cc);
       const m = el$('td', 'l msg', r.message || '—'); tr.append(m);
@@ -1453,6 +1476,9 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
       const lc = el$('td', 'l'); lc.append(linkEl(r.link)); tr.append(lc);
       return tr;
     }));
+    const S = (k) => sumOf(rows, k), sp = S('spend_vnd'), im = S('impressions'), en = S('engagement'), ck = S('clicks');
+    totRow(tb, [['', 'stt'], [''], ['Tổng (' + BD.n0(rows.length) + ' mã)', 'l'], ['', 'l'], [BD.n0(en)], [im ? pct(en / im * 100) : '—'], [''],
+      [en ? BD.n0(sp / en) : '—'], [im ? pct(ck / im * 100) : '—'], [BD.n0(sp)], ['', 'l'], ['', 'l']]);
   });
 
   /* ---------- Popup chi tiết chiến dịch ---------- */
@@ -1534,6 +1560,27 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
         bd.append(tr);
       }
       tb.append(bd); wrap.append(tb); body.append(wrap);
+    }
+    const adRows = [dash.data('ads'), dash.data('ads_b')].flatMap((s) => s.status === 'ok' ? s.data : []).filter((r) => r.campaign_id === id);
+    if (adRows.length) {
+      body.append(el$('h4', '', 'Quảng cáo (' + adRows.length + ')'));
+      const wrap2 = el$('div', 'bd-scroll'); const tb2 = el$('table', 'bd-table');
+      const th2 = el$('thead'); const hr2 = el$('tr');
+      for (const [h, l] of [['STT', 2], ['Quảng cáo', 1], ['Nhóm quảng cáo', 1], ['Tình trạng', 1], ['Hiển thị', 0], ['Tương tác', 0], ['Click', 0], ['Chi phí kỳ (đ)', 0]]) {
+        const x = el$('th', l === 2 ? 'stt' : l ? 'l' : '', h); x.style.cursor = 'default'; hr2.append(x);
+      }
+      th2.append(hr2); tb2.append(th2);
+      const bd2 = el$('tbody');
+      adRows.slice().sort((x, y) => y.spend - x.spend).forEach((a, i) => {
+        const tr = el$('tr');
+        tr.append(el$('td', 'stt', String(i + 1)));
+        const n = el$('td', 'l nm', a.name); n.style.minWidth = '200px'; tr.append(n);
+        tr.append(el$('td', 'l', a.adset_name || '—'));
+        const sc = el$('td', 'l'); sc.append(stEl(a.status === 'ACTIVE' && on ? 'on' : 'off')); tr.append(sc);
+        tr.append(el$('td', '', BD.n0(a.impressions)), el$('td', '', BD.n0(a.engagement)), el$('td', '', BD.n0(a.clicks)), el$('td', '', BD.n0(Math.round(a.spend * FX))));
+        bd2.append(tr);
+      });
+      tb2.append(bd2); wrap2.append(tb2); body.append(wrap2);
     }
     box.append(head, body);
   });
@@ -1841,6 +1888,8 @@ window.HUB = (() => {
     return false;
   };
   const stCls = {'Mới': 's-new', 'Đang chạy': 's-run', 'Tạm dừng': 's-off'};
+  const linkLabel = (u) => /^https:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.watch)\//i.test(u) ? 'Xem bài ↗'
+    : /^https:\/\/(drive|docs)\.google\.com\//i.test(u) ? 'Mở Drive ↗' : 'Mở link ↗';
   function renderOrders() {
     if (!ORD) return;
     const cnt = (s) => ORD.filter((o) => !s || o.trang_thai === s).length;
@@ -1877,7 +1926,7 @@ window.HUB = (() => {
     const pc = td('l', el('span', '', o.chuong_trinh || '—'));
     const gt = el('span', 'bd-tag k-' + o.muc_tieu, o.muc_tieu || '—'); gt.style.marginLeft = '0'; const gw = el('span', 'bd-small'); gw.append(gt); pc.append(gw);
     const lk = td('l o-link');
-    if (/^https:\/\//.test(o.link_post)) { const a = el('a', '', 'Xem bài ↗'); a.href = o.link_post; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = o.link_post; lk.append(a); }
+    if (/^https:\/\//.test(o.link_post)) { const a = el('a', '', linkLabel(o.link_post)); a.href = o.link_post; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = o.link_post; lk.append(a); }
     else lk.append('—');
     lk.append(el('span', 'bd-small', o.ma_content ? 'Mã content: ' + o.ma_content : o.post_id ? 'ID bài: ' + o.post_id : 'Chưa có mã content'));
     td('', el('span', '', money(o.ngan_sach) + ' đ'));
@@ -1968,7 +2017,7 @@ window.HUB = (() => {
       if (!val.nhan_su) return msg('#om-msg', 'Vui lòng nhập nhân sự điền.', true);
       if (!val.chuong_trinh) return msg('#om-msg', 'Vui lòng nhập chương trình.', true);
       if (!val.muc_tieu) return msg('#om-msg', 'Vui lòng chọn mục tiêu.', true);
-      if (!/^https:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.watch)\//i.test(val.link_post)) return msg('#om-msg', 'Link post phải là link Facebook bắt đầu bằng https://', true);
+      if (!/^https:\/\/[^\s]+\.[^\s]+$/i.test(val.link_post)) return msg('#om-msg', 'Link phải là địa chỉ web đầy đủ, bắt đầu bằng https://', true);
       if (!digits(f.ngan_sach.value)) return msg('#om-msg', 'Vui lòng nhập ngân sách đề xuất.', true);
     }
     if (val.ma_content && !/^C\d+(M\d+)?$/.test(val.ma_content)) return msg('#om-msg', 'Mã content có dạng C1234M1234.', true);
