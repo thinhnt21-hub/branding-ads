@@ -273,10 +273,11 @@ html,body{margin:0;background:#f3f5f9}
 .o-st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .o-st.s-new{background:#fff1e3;color:#b35400}.o-st.s-run{background:#e3f6ea;color:#12784a}.o-st.s-off{background:#eef1f7;color:var(--mut)}
 .o-sel{min-height:32px;border:1px solid #d5dae5;border-radius:8px;font:inherit;font-size:13px;font-weight:600;padding:3px 6px;background:#fff}
-.o-table td.o-meta{white-space:normal;min-width:170px;max-width:230px}
+.o-table td.o-meta{white-space:normal;min-width:240px;max-width:300px}
 .o-meta b{font-variant-numeric:tabular-nums}
 .o-hint{display:block;font-size:12px;margin-top:3px;color:var(--mut);white-space:normal}
 .o-hint.warn{color:#b35400;font-weight:600}
+.o-res{display:block;font-size:13px;margin-top:2px;color:var(--ink)}
 .o-act{display:flex;gap:4px;flex-wrap:wrap}
 .o-act button{background:none;border:1px solid #d5dae5;border-radius:6px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
 .o-act button.del{color:#c0153e;border-color:#f3b8c6}
@@ -485,6 +486,7 @@ window.dash = (() => {
             <label class="bd-row"><input type="checkbox" data-type="Engage"><span class="n">Engage</span></label>
             <label class="bd-row"><input type="checkbox" data-type="Traffic"><span class="n">Traffic</span></label>
             <label class="bd-row"><input type="checkbox" data-type="Reach"><span class="n">Reach</span></label>
+            <label class="bd-row"><input type="checkbox" data-type="Lead"><span class="n">Lead</span></label>
           </div>
         </div>
       </details>
@@ -756,7 +758,7 @@ window.dash = (() => {
           <button type="button" data-ost="Tạm dừng" aria-pressed="false">Tạm dừng</button>
         </div>
         <label class="bd-f">Chương trình <select class="bd-sel" id="o-prog"><option value="">Tất cả</option></select></label>
-        <label class="bd-f">Mục tiêu <select class="bd-sel" id="o-goal"><option value="">Tất cả</option><option>Reach</option><option>Engage</option><option>Traffic</option></select></label>
+        <label class="bd-f">Mục tiêu <select class="bd-sel" id="o-goal"><option value="">Tất cả</option><option>Reach</option><option>Engage</option><option>Traffic</option><option>Lead</option></select></label>
         <label class="bd-f o-mine"><input type="checkbox" id="o-mine"> Order của tôi</label>
         <input type="search" class="bd-q" id="o-q" placeholder="Tìm nhân sự, link, note, mã content" aria-label="Tìm order">
       </div>
@@ -814,7 +816,7 @@ window.dash = (() => {
         <div class="om-grid">
           <label class="om-f">Nhân sự điền<input class="ah-i" name="nhan_su" maxlength="80" required></label>
           <label class="om-f">Chương trình<input class="ah-i" name="chuong_trinh" list="prog-list" maxlength="60" placeholder="EPL, FTEL30, CTKD TV…" required></label>
-          <label class="om-f">Mục tiêu<select class="ah-i" name="muc_tieu" required><option value="">Chọn mục tiêu</option><option>Reach</option><option>Engage</option><option>Traffic</option></select></label>
+          <label class="om-f">Mục tiêu<select class="ah-i" name="muc_tieu" required><option value="">Chọn mục tiêu</option><option>Reach</option><option>Engage</option><option>Traffic</option><option>Lead</option></select></label>
           <label class="om-f">Đề xuất ngân sách (đ)<input class="ah-i" name="ngan_sach" inputmode="numeric" placeholder="5.000.000" required><small id="om-budget"></small></label>
           <label class="om-f om-wide">Link post / Drive<input class="ah-i" name="link_post" type="url" placeholder="Link bài Facebook, thư mục Google Drive hoặc link khác (https://…)" required><small>Link không phải bài Facebook cần Digital điền mã content để khớp số liệu Meta</small></label>
           <label class="om-f">Mã content<input class="ah-i" name="ma_content" maxlength="20" placeholder="C1234M1234"><small>Digital điền khi lên quảng cáo</small></label>
@@ -1732,6 +1734,7 @@ window.HUB = (() => {
   let TOKEN = ls.get('bah_token');
   let USER = null;
   let tab = 'report';
+  let OMETA_ERR = '';
   let ORD = null, OMETA = null, ometaAt = 0, ordTimer = null, USERS = null;
   const of = {st: '', prog: '', goal: '', mine: false, q: '', sort: ['ngay_order', -1]};
   const DEFAULT_PROGS = ['EPL', 'FTEL30', 'CTKD TV', 'Fgold', 'Internet', 'Camera', 'FPT Play'];
@@ -1873,9 +1876,9 @@ window.HUB = (() => {
     if (!force && OMETA && Date.now() - ometaAt < 10 * 60e3) return;
     try {
       const j = await api('orderMeta');
-      OMETA = j; ometaAt = Date.now();
+      OMETA = j; ometaAt = Date.now(); OMETA_ERR = '';
       if (ORD) renderOrders();
-    } catch (e) { console.warn(e); }
+    } catch (e) { console.warn(e); OMETA_ERR = e.message; if (ORD) renderOrders(); }
   }
   const setOrderMsg = (text) => {
     const tr = el('tr'); const td = el('td', 'bd-empty', text); td.colSpan = 9; tr.append(td);
@@ -1944,15 +1947,25 @@ window.HUB = (() => {
     const mc = td('l o-meta');
     const m = o._m;
     if (m) {
-      const b = el('b', '', BD.short(Math.round(m.spend * BD.FX)) + ' đ');
-      mc.append(b, ' · ' + BD.n0(m.engagement) + ' tương tác');
-      mc.append(el('span', 'o-hint', (m.live ? 'Meta: đang chạy' : 'Meta: đã dừng') + ' · ' + m.ads + ' quảng cáo'));
+      const vnd = Math.round(m.spend * BD.FX);
+      const b = el('b', '', BD.short(vnd) + ' đ');
+      mc.append(b);
+      if (o.ngan_sach > 0) mc.append(' · ' + BD.n0(vnd / o.ngan_sach * 100) + '% ngân sách');
+      const facts = [];
+      if (m.impressions != null) facts.push(BD.n0(m.impressions) + ' hiển thị');
+      facts.push(BD.n0(m.engagement) + ' tương tác');
+      if (m.engagement > 0) facts.push(BD.n0(vnd / m.engagement) + ' đ/tương tác');
+      if (m.clicks != null) facts.push(BD.n0(m.clicks) + ' click');
+      mc.append(el('span', 'o-res', facts.join(' · ')));
+      mc.append(el('span', 'o-hint', (m.live ? 'Meta: đang chạy' : 'Meta: đã dừng') + ' · ' + m.ads + ' quảng cáo · từ 01/08/2026'));
       if (m.live && o.trang_thai === 'Mới') mc.append(el('span', 'o-hint warn', 'Đã có quảng cáo chạy, cần cập nhật trạng thái'));
       if (!m.live && o.trang_thai === 'Đang chạy') mc.append(el('span', 'o-hint warn', 'Quảng cáo trên Meta đã dừng'));
       mc.title = (m.campaigns || []).join('\n');
     } else if (m === false) {
-      mc.append('—', el('span', 'o-hint', o.post_id || o.ma_content ? 'Chưa thấy quảng cáo' : 'Cần mã content để khớp'));
-    } else mc.append('…');
+      mc.append('—', el('span', 'o-hint', o.ma_content ? 'Chưa có quảng cáo nào mang mã ' + o.ma_content + ' trong tên'
+        : o.post_id ? 'Chưa có quảng cáo nào dùng bài này' : 'Chờ Digital điền mã content để khớp'));
+    } else if (OMETA_ERR) mc.append('—', el('span', 'o-hint warn', 'Chưa tải được số liệu Meta: ' + OMETA_ERR));
+    else mc.append('Đang tải…');
     const ac = td('l'); const box = el('div', 'o-act');
     if (canEditContent(o) || canEditCode(o)) { const b = el('button', '', 'Sửa'); b.type = 'button'; b.addEventListener('click', () => openOrder(o)); box.append(b); }
     if (canEditContent(o)) { const b = el('button', 'del', 'Xoá'); b.type = 'button'; b.addEventListener('click', () => delOrder(o)); box.append(b); }
