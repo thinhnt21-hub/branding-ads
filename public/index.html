@@ -105,6 +105,20 @@
 .bd-table a:hover{text-decoration:underline}
 .bd-empty{color:var(--mut);text-align:center !important;padding:24px !important;white-space:normal !important}
 .bd-tag{display:inline-block;font-size:11px;font-weight:600;line-height:1.5;padding:0 7px;border-radius:999px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.bd-ctyrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
+.bd-ctyrow>span{font-size:13px;font-weight:600;color:var(--mut)}
+.bd-seg button .bd-cnt{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;background:#dfe4ef;color:var(--mut);border-radius:999px;padding:0 6px;line-height:1.6}
+.bd-seg button[aria-pressed=true] .bd-cnt{background:#e8edff;color:var(--blue)}
+.bd-ctsel{font:inherit;font-size:13px;color:#1b2135;border:1px solid #d5dbe8;border-radius:8px;padding:4px 6px;background:#fff;width:100%;min-width:150px;max-width:190px;min-height:32px;cursor:pointer}
+.bd-ctsel.none{color:var(--mut);border-style:dashed}
+.bd-ctsel:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bd-ctnew{display:flex;flex-wrap:wrap;gap:4px;max-width:200px}
+.bd-ctnew input{font:inherit;font-size:13px;border:1px solid var(--blue);border-radius:8px;padding:4px 8px;width:100%;min-height:32px}
+.bd-ctnew button{font:inherit;font-size:12px;font-weight:600;border:0;border-radius:8px;padding:4px 10px;min-height:28px;cursor:pointer;background:var(--blue);color:#fff}
+.bd-ctnew button.no{background:#eef1f7;color:var(--mut)}
+.bd-ct{font-size:13px;white-space:nowrap}.bd-ct.none{color:var(--mut)}
+#bang-loai tbody tr:not(.tot){cursor:pointer}
+#bang-loai tbody tr.sel td{background:#eef2ff}
 .bd-tag.k-Engage{color:var(--blue)}.bd-tag.k-Reach{color:var(--orange)}.bd-tag.k-Traffic{color:#12924a}.bd-tag.k-Lead{color:var(--mut)}
 .bd-small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:3px}
 .bd-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mut)}
@@ -426,7 +440,7 @@ window.dash = (() => {
     </nav>
     <div class="bd-top-r">
       <details class="bd-i r"><summary aria-label="Phạm vi báo cáo">i</summary><div>
-        <p>Phạm vi: tài khoản Dự Án Online (725460449321870), các chiến dịch có chữ Reach, Engage hoặc Traffic trong tên, cùng mọi chiến dịch Fgold.</p>
+        <p>Phạm vi: tài khoản Dự Án Online (725460449321870), các chiến dịch có chữ Reach, Engage, Traffic hoặc Lead trong tên, cùng mọi chiến dịch Fgold.</p>
         <p>Chiến dịch tổng (EPL, CTKD TV, FTEL30, Fgold…) lấy từ phần cuối tên chiến dịch.</p>
         <p>Số liệu đọc từ Meta Marketing API, làm mới tối đa mỗi giờ. Chi phí quy đổi theo tỷ giá cố định của báo cáo.</p>
       </div></details>
@@ -640,7 +654,8 @@ window.dash = (() => {
           <p>Đang chạy: còn ít nhất một quảng cáo của mã đó đang chạy.</p>
           <p>Tiếp cận cộng theo từng quảng cáo nên có thể cao hơn số người thực tế.</p>
           <p><b>Tỷ lệ tương tác</b> = lượt tương tác / lượt hiển thị × 100%. Ví dụ 5.000 tương tác trên 100.000 lượt hiển thị là 5%.</p>
-          <p>Dòng Tổng ở cuối bảng cộng các mã đang hiện (theo tab tình trạng và ô tìm kiếm).</p>
+          <p><b>Loại bài</b> (Chương trình kinh doanh, Đại sứ, 30 khách VIP, Wrap…) do team tự gắn cho từng mã ở cột Loại bài; gắn một lần là áp dụng cho mọi kỳ. Chọn "+ Thêm loại mới…" để tạo tuyến bài khác.</p>
+          <p>Dòng Tổng ở cuối bảng cộng các mã đang hiện (theo tab tình trạng, loại bài và ô tìm kiếm).</p>
         </div></details>
         <span class="bd-hint" data-draw="c_count" data-source="content">—</span>
       </div>
@@ -652,6 +667,7 @@ window.dash = (() => {
         </div>
         <input type="search" class="bd-q" id="c-q" placeholder="Tìm mã hoặc thông điệp" aria-label="Tìm mã hoặc thông điệp">
       </div>
+      <div class="bd-ctyrow"><span>Loại bài</span><div class="bd-seg" role="group" aria-label="Lọc theo loại bài" data-draw="ct_seg"></div></div>
       <div class="bd-wait dash-skeleton bd-content-wait"></div>
       <p class="bd-note bd-content-none" hidden>Không có quảng cáo nào có lượt hiển thị trong kỳ này.</p>
       <p class="bd-note bd-content-err" hidden>Chưa tải được danh sách quảng cáo.</p>
@@ -661,6 +677,7 @@ window.dash = (() => {
             <th class="stt">STT</th>
             <th class="l" data-field="code">Mã content</th>
             <th class="l" data-field="message">Thông điệp</th>
+            <th class="l" data-field="ctype">Loại bài</th>
             <th data-field="impressions">Hiển thị</th>
             <th data-field="reach">Tiếp cận</th>
             <th data-field="engagement">Tương tác</th>
@@ -683,6 +700,7 @@ window.dash = (() => {
           <p>Đánh giá theo mã content trong phạm vi bộ lọc thời gian, loại và chiến dịch đang chọn.</p>
           <p><b>Tỷ lệ tương tác</b> = lượt tương tác / lượt hiển thị. Chỉ so sánh content có từ <span data-draw="rv_min">—</span> lượt hiển thị trở lên để tránh content quá ít dữ liệu.</p>
           <p>Mỗi content được so với tỷ lệ tương tác trung bình của các content cùng loại chiến dịch (Engage so với Engage, Reach so với Reach…). Nổi bật: từ 1,3 lần trung bình; Đạt: 0,8–1,3 lần; Thấp: dưới 0,8 lần.</p>
+          <p><b>Theo loại bài</b>: cột "So với TB" = tổng tương tác của loại bài ÷ số tương tác lẽ ra đạt được nếu mỗi mã có đúng tỷ lệ tương tác trung bình của loại chiến dịch của nó. Nhờ vậy loại bài chạy nhiều Reach không bị thiệt khi so với loại chạy Engage. Bấm một dòng để lọc phần đánh giá theo loại bài đó.</p>
           <p>Phần nhận xét và đề xuất được viết tự động từ số liệu, cập nhật theo bộ lọc.</p>
         </div></details>
         <span class="bd-hint" data-draw="rv_scope" data-source="content">—</span>
@@ -690,7 +708,29 @@ window.dash = (() => {
       <div class="bd-wait dash-skeleton bd-content-wait"></div>
       <p class="bd-note bd-content-none" hidden>Không có content nào có lượt hiển thị trong kỳ này.</p>
       <p class="bd-note bd-content-err" hidden>Chưa tải được danh sách quảng cáo.</p>
+      <div class="bd-ctyrow" style="margin:0 0 14px"><span>Loại bài</span><div class="bd-seg" role="group" aria-label="Lọc đánh giá theo loại bài" data-draw="ct_seg"></div></div>
       <div class="bd-content-wrap bd-rv-wrap" hidden>
+        <div>
+          <h3 class="bd-rv-h">Hiệu quả theo loại bài</h3>
+          <div class="bd-scroll">
+            <table class="bd-table" id="bang-loai">
+              <thead><tr>
+                <th class="l">Loại bài</th>
+                <th>Số mã</th>
+                <th>Hiển thị</th>
+                <th>Tương tác</th>
+                <th>Tỷ lệ tương tác</th>
+                <th title="So với tỷ lệ tương tác trung bình cùng loại chiến dịch">So với TB</th>
+                <th>CTR</th>
+                <th>Chi phí (đ)</th>
+                <th>% chi phí</th>
+                <th>% tương tác</th>
+                <th>CP/tương tác (đ)</th>
+              </tr></thead>
+              <tbody data-draw="rv_types"></tbody>
+            </table>
+          </div>
+        </div>
         <div class="bd-rv-cards" data-draw="rv_cards" data-source="content"></div>
         <div class="bd-rv-grid">
           <div>
@@ -1305,19 +1345,75 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
       [im ? pct(ck / im * 100) : '—'], [BD.n0(sp)], [im ? BD.n0(sp / im * 1000) : '—'], [en ? BD.n0(sp / en) : '—']]);
   });
 
+  /* ---------- Loại bài (team tự gắn, lưu ở sheet LoaiContent) ---------- */
+  const CT_DEF = ['Chương trình kinh doanh', 'Đại sứ', '30 khách VIP', 'Wrap'];
+  const CT = () => window.HUB_CT || {map: {}, types: CT_DEF, canEdit: false, ver: 0};
+  const ctOf = (code) => CT().map[code] || '';
+  const ctName = (t) => t || 'Chưa phân loại';
+  const ctOk = (r) => { const f = BD.ui.cty || ''; return !f || (f === '-' ? !ctOf(r.code) : ctOf(r.code) === f); };
+  const setCty = (v) => { BD.ui.cty = v; rvCache.key = null; dash._render(); };
+  dash.draw('ct_seg', (box) => {
+    const c = CT(), f = BD.ui.cty || '', d = dash.data('content');
+    const codes = d.status === 'ok' ? (d.data || []).map((r) => r.code) : [];
+    const types = c.types.slice();
+    if (f && f !== '-' && !types.includes(f)) types.push(f);
+    const opts = [['', 'Tất cả'], ...types.map((t) => [t, t]), ['-', 'Chưa phân loại']];
+    box.replaceChildren(...opts.map(([v, l]) => {
+      const b = el$('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(v === f));
+      if (v && d.status === 'ok') b.append(el$('span', 'bd-cnt', String(codes.filter((k) => v === '-' ? !ctOf(k) : ctOf(k) === v).length)));
+      b.addEventListener('click', () => setCty(v));
+      return b;
+    }));
+  });
+  const ctCell = (r) => {
+    const c = CT(), cur = ctOf(r.code);
+    if (!c.canEdit) return el$('span', 'bd-ct' + (cur ? '' : ' none'), ctName(cur));
+    const s = el$('select', 'bd-ctsel' + (cur ? '' : ' none'));
+    s.setAttribute('aria-label', 'Loại bài của ' + r.code); s.title = 'Gắn loại bài cho ' + r.code;
+    const add = (v, l) => { const o = el$('option', '', l); o.value = v; s.append(o); };
+    add('', 'Chưa phân loại');
+    for (const t of c.types) add(t, t);
+    if (cur && !c.types.includes(cur)) add(cur, cur);
+    add('__new', '+ Thêm loại mới…');
+    s.value = cur;
+    s.addEventListener('change', async () => {
+      let v = s.value;
+      if (v === '__new') {
+        const box = el$('span', 'bd-ctnew'), inp = el$('input'), ok = el$('button', '', 'Lưu'), no = el$('button', 'no', 'Huỷ');
+        inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Tên loại mới, vd: Hi FPT'; inp.setAttribute('aria-label', 'Tên loại bài mới cho ' + r.code);
+        ok.type = 'button'; no.type = 'button'; box.append(inp, ok, no);
+        const back = () => { s.value = cur; box.replaceWith(s); };
+        const save = async () => {
+          const t = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (!t) { inp.focus(); return; }
+          inp.disabled = ok.disabled = no.disabled = true;
+          try { await c.set([r.code], t); } catch (e) { back(); }
+        };
+        ok.addEventListener('click', save); no.addEventListener('click', back);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') back(); });
+        s.replaceWith(box); inp.focus();
+        return;
+      }
+      if (v === cur) return;
+      s.disabled = true;
+      try { await c.set([r.code], v); } catch (e) { s.value = cur; s.disabled = false; }
+    });
+    return s;
+  };
+
   const contentRows = () => {
     const d = dash.data('content'), st = dash.params().ctst || '';
-    return d.status === 'ok' ? (d.data || []).filter((r) => !st || r.state === st) : [];
+    return d.status === 'ok' ? (d.data || []).filter((r) => (!st || r.state === st) && ctOk(r)).map((r) => ({...r, ctype: ctOf(r.code)})) : [];
   };
   dash.draw('c_count', (el) => { const d = dash.data('content'); el.textContent = d.status === 'ok' ? BD.n0(contentRows().length) + ' mã content' : '—'; });
 
   dash.draw('content_body', (tb) => {
     const d = dash.data('content');
-    if (d.status === 'loading') return msgRow(tb, 12, 'Đang tải…');
-    if (d.status !== 'ok') return msgRow(tb, 12, d.status === 'error' ? 'Không tải được số liệu content.' : 'Chưa có số liệu.');
+    if (d.status === 'loading') return msgRow(tb, 13, 'Đang tải…');
+    if (d.status !== 'ok') return msgRow(tb, 13, d.status === 'error' ? 'Không tải được số liệu content.' : 'Chưa có số liệu.');
     const q = BD.ui.cq;
     const rows = sorted(contentRows().filter((r) => !q || (r.code + ' ' + r.message + ' ' + r.campaigns).toLowerCase().includes(q)), BD.ui.sort.content);
-    if (!rows.length) return msgRow(tb, 12, q ? 'Không có content khớp tìm kiếm.' : 'Không có content trong kỳ và bộ lọc này.');
+    if (!rows.length) return msgRow(tb, 13, q ? 'Không có content khớp tìm kiếm.' : BD.ui.cty ? 'Không có content thuộc loại bài “' + ctName(BD.ui.cty === '-' ? '' : BD.ui.cty) + '” trong kỳ này.' : 'Không có content trong kỳ và bộ lọc này.');
     tb.replaceChildren(...rows.map((r, i) => {
       const tr = document.createElement('tr'); tr.dataset.key = r.code; sttTd(tr, i);
       const cc = document.createElement('td'); cc.className = 'l code';
@@ -1333,39 +1429,50 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
         c.append(s);
       }
       tr.append(c);
+      const tc = el$('td', 'l'); tc.append(ctCell(r)); tr.append(tc);
       td(tr, BD.n0(r.impressions)); td(tr, BD.n0(r.reach)); td(tr, BD.n0(r.engagement)); td(tr, opt(r.er, pct)); td(tr, BD.n0(r.clicks));
       td(tr, opt(r.ctr, pct)); td(tr, BD.n0(r.spend_vnd)); td(tr, opt(r.cpe, BD.n0));
       const lc = document.createElement('td'); lc.className = 'l'; lc.append(linkEl(r.link)); tr.append(lc);
       return tr;
     }));
     const S = (k) => sumOf(rows, k), sp = S('spend_vnd'), im = S('impressions'), en = S('engagement'), ck = S('clicks');
-    totRow(tb, [['', 'stt'], ['Tổng (' + BD.n0(rows.length) + ' mã)', 'l'], ['', 'l'], [BD.n0(im)], [BD.n0(S('reach'))], [BD.n0(en)], [im ? pct(en / im * 100) : '—'],
+    totRow(tb, [['', 'stt'], ['Tổng (' + BD.n0(rows.length) + ' mã)', 'l'], ['', 'l'], ['', 'l'], [BD.n0(im)], [BD.n0(S('reach'))], [BD.n0(en)], [im ? pct(en / im * 100) : '—'],
       [BD.n0(ck)], [im ? pct(ck / im * 100) : '—'], [BD.n0(sp)], [en ? BD.n0(sp / en) : '—'], ['', 'l']]);
   });
 
   /* ---------- Đánh giá & đề xuất ---------- */
-  let rvCache = {src: null, out: null};
+  let rvCache = {src: null, key: null, out: null};
   const RV = () => {
     const d = dash.data('content');
     if (d.status !== 'ok') return {status: d.status};
-    if (rvCache.src === d.data) return rvCache.out;
-    const all = (d.data || []).filter((r) => r.impressions > 0);
-    const tot = d3.sum(all, (r) => r.impressions), totEng = d3.sum(all, (r) => r.engagement), totSpend = d3.sum(all, (r) => r.spend_vnd);
+    const key = CT().ver + '|' + (BD.ui.cty || '');
+    if (rvCache.src === d.data && rvCache.key === key) return rvCache.out;
+    const all0 = (d.data || []).filter((r) => r.impressions > 0);
+    const all = all0.filter(ctOk);
+    const tot = d3.sum(all0, (r) => r.impressions), totEng = d3.sum(all, (r) => r.engagement), totSpend = d3.sum(all, (r) => r.spend_vnd);
     const min = Math.max(1000, Math.round(tot * 0.01 / 100) * 100);
-    const el = all.filter((r) => r.impressions >= min);
+    const el = all0.filter((r) => r.impressions >= min);
     const byKind = d3.rollup(el, (v) => ({eng: d3.sum(v, (r) => r.engagement), imp: d3.sum(v, (r) => r.impressions), spend: d3.sum(v, (r) => r.spend_vnd), n: v.length}), (r) => r.kind);
     const avg = new Map([...byKind].map(([k, o]) => [k, {er: o.imp ? o.eng / o.imp * 100 : 0, cpe: o.eng ? o.spend / o.eng : null, n: o.n}]));
     const sEng = d3.sum(el, (r) => r.engagement), sImp = d3.sum(el, (r) => r.impressions), sSp = d3.sum(el, (r) => r.spend_vnd);
     const avgAll = sImp ? sEng / sImp * 100 : 0, cpeAll = sEng ? sSp / sEng : null;
-    const rows = el.map((r) => {
+    const rows = el.filter(ctOk).map((r) => {
       const a = avg.get(r.kind), idx = a && a.er ? (r.engagement / r.impressions * 100) / a.er : null;
       const grade = idx == null ? 'mid' : idx >= 1.3 ? 'hi' : idx >= 0.8 ? 'mid' : 'lo';
       const cpeIdx = a && a.cpe && r.cpe ? r.cpe / a.cpe : null;
-      return {...r, er_raw: r.engagement / r.impressions * 100, idx: idx == null ? null : Math.round(idx * 100) / 100, grade, cpeIdx,
+      return {...r, ctype: ctOf(r.code), er_raw: r.engagement / r.impressions * 100, idx: idx == null ? null : Math.round(idx * 100) / 100, grade, cpeIdx,
         grade_lbl: {hi: 'Nổi bật', mid: 'Đạt', lo: 'Thấp'}[grade]};
     }).sort((a, b) => b.er_raw - a.er_raw).map((r, i) => ({...r, rank: i + 1}));
-    const out = {status: 'ok', all, rows, min, avg, avgAll, cpeAll, totEng, totSpend};
-    rvCache = {src: d.data, out};
+    /* theo loại bài: luôn tính trên toàn bộ content (không theo bộ lọc loại bài) */
+    const aSp = d3.sum(all0, (r) => r.spend_vnd), aEng = d3.sum(all0, (r) => r.engagement);
+    const types = [...d3.rollup(all0, (v) => {
+      const imp = d3.sum(v, (r) => r.impressions), eng = d3.sum(v, (r) => r.engagement), sp = d3.sum(v, (r) => r.spend_vnd), clk = d3.sum(v, (r) => r.clicks);
+      const exp = d3.sum(v, (r) => r.impressions * ((avg.get(r.kind) || {}).er || avgAll) / 100);
+      return {n: v.length, imp, eng, sp, clk, er: imp ? eng / imp * 100 : null, ctr: imp ? clk / imp * 100 : null, cpe: eng ? sp / eng : null,
+        idx: exp ? eng / exp : null, shSp: aSp ? sp / aSp * 100 : 0, shEng: aEng ? eng / aEng * 100 : 0, codes: v.map((r) => r.code)};
+    }, (r) => ctOf(r.code))].map(([t, o]) => ({t, ...o})).sort((a, b) => (a.t ? 0 : 1) - (b.t ? 0 : 1) || b.sp - a.sp);
+    const out = {status: 'ok', all, rows, min, avg, avgAll, cpeAll, totEng, totSpend, types, aSp, aEng};
+    rvCache = {src: d.data, key, out};
     return out;
   };
   const shortMsg = (m, n) => { const t = String(m || '').trim(); return !t ? '(chưa đọc được nội dung bài)' : t.length > n ? t.slice(0, n - 1) + '…' : t; };
@@ -1374,7 +1481,31 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
   dash.draw('rv_min', (el) => { const o = RV(); el.textContent = o.status === 'ok' ? BD.n0(o.min) : '1.000'; });
   dash.draw('rv_scope', (el) => {
     const o = RV(), P = dash.params();
-    el.textContent = o.status === 'ok' ? BD.n0(o.rows.length) + '/' + BD.n0(o.all.length) + ' content đủ dữ liệu · ' + BD.dm(P.since) + ' – ' + BD.dmy(P.until) : '—';
+    const f = BD.ui.cty || '';
+    el.textContent = o.status === 'ok' ? (f ? ctName(f === '-' ? '' : f) + ' · ' : '') + BD.n0(o.rows.length) + '/' + BD.n0(o.all.length) + ' content đủ dữ liệu · ' + BD.dm(P.since) + ' – ' + BD.dmy(P.until) : '—';
+  });
+
+  dash.draw('rv_types', (tb) => {
+    const o = RV();
+    if (o.status === 'loading') return msgRow(tb, 11, 'Đang tải…');
+    if (o.status !== 'ok') return msgRow(tb, 11, 'Chưa có số liệu.');
+    if (!o.types.length) return msgRow(tb, 11, 'Không có content trong kỳ này.');
+    const f = BD.ui.cty || '';
+    tb.replaceChildren(...o.types.map((t) => {
+      const v = t.t || '-', tr = el$('tr'); tr.tabIndex = 0;
+      if (f === v) tr.className = 'sel';
+      tr.title = f === v ? 'Bấm để bỏ lọc' : 'Bấm để chỉ đánh giá loại bài này';
+      const go = () => setCty(f === v ? '' : v);
+      tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      const c = el$('td', 'l'); const nb = el$('b', '', ctName(t.t)); if (!t.t) nb.style.color = 'var(--mut)'; c.append(nb); tr.append(c);
+      td(tr, BD.n0(t.n)); td(tr, BD.n0(t.imp)); td(tr, BD.n0(t.eng)); td(tr, opt(t.er, (x) => pct(Math.round(x * 100) / 100)));
+      const ic = el$('td'); if (t.idx != null) ic.append(el$('span', 'bd-x2 ' + (t.idx >= 1 ? 'up' : 'down'), BD.n2(t.idx) + '×')); else ic.textContent = '—'; tr.append(ic);
+      td(tr, opt(t.ctr, (x) => pct(Math.round(x * 100) / 100))); td(tr, BD.n0(t.sp)); td(tr, BD.n1(t.shSp) + '%'); td(tr, BD.n1(t.shEng) + '%'); td(tr, opt(t.cpe, BD.n0));
+      return tr;
+    }));
+    const S = (k) => d3.sum(o.types, (t) => t[k]), im = S('imp'), en = S('eng'), sp = S('sp'), ck = S('clk');
+    totRow(tb, [['Tổng', 'l'], [BD.n0(S('n'))], [BD.n0(im)], [BD.n0(en)], [im ? pct(Math.round(en / im * 10000) / 100) : '—'], [''],
+      [im ? pct(Math.round(ck / im * 10000) / 100) : '—'], [BD.n0(sp)], ['100%'], ['100%'], [en ? BD.n0(sp / en) : '—']]);
   });
 
   dash.draw('rv_cards', (box) => {
@@ -1446,6 +1577,16 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
     if (lo.length) box.append(para(B(lo.length + ' content'), ' có tỷ lệ tương tác dưới 0,8 lần trung bình cùng loại: ' + lo.slice(0, 5).map((r) => r.code).join(', ') + (lo.length > 5 ? '…' : '') + '.'));
     const topEng = R.slice().sort((a, b) => b.engagement - a.engagement)[0];
     if (topEng.code !== top.code) box.append(para('Content có nhiều lượt tương tác nhất là ', B(name(topEng)), ' (' + BD.n0(topEng.engagement) + '), chủ yếu nhờ lượng hiển thị lớn; tỷ lệ tương tác ' + pct(topEng.er) + '.'));
+    const TY = o.types.filter((t) => t.t && t.idx != null && t.imp >= o.min).sort((a, b) => b.idx - a.idx), none = o.types.find((t) => !t.t);
+    const tyBest = TY[0], tyWorst = TY.length > 1 ? TY[TY.length - 1] : null;
+    if (tyBest) {
+      const ps = [B('Theo loại bài: '), B(tyBest.t), ' hiệu quả tương tác tốt nhất – tỷ lệ ' + pct(Math.round(tyBest.er * 100) / 100) + ', gấp ' + BD.n2(tyBest.idx) +
+        ' lần trung bình cùng loại chiến dịch; chiếm ' + BD.n1(tyBest.shSp) + '% chi phí, tạo ' + BD.n1(tyBest.shEng) + '% tương tác.'];
+      if (tyWorst && tyWorst.t !== tyBest.t) ps.push(' Thấp nhất là ', B(tyWorst.t), ' (' + pct(Math.round(tyWorst.er * 100) / 100) + ', ' + BD.n2(tyWorst.idx) + ' lần; ' + BD.n1(tyWorst.shSp) + '% chi phí).');
+      box.append(para(...ps));
+    }
+    if (none && o.types.some((t) => t.t)) box.append(para(B(BD.n0(none.n) + ' mã'), ' chưa được gắn loại bài (' + BD.n1(none.shSp) + '% chi phí).'));
+    else if (none) box.append(para('Chưa có mã nào được gắn loại bài. Gắn ở cột ', B('Loại bài'), ' trong bảng Hiệu quả theo content để so sánh các tuyến bài.'));
 
     box.append(el$('h4', '', 'Đề xuất'));
     const ul = el$('ul'); const li = (...p) => { const l = el$('li'); l.append(...p); ul.append(l); };
@@ -1454,6 +1595,9 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
     if (hiOn.length) li('Ưu tiên ngân sách cho content nổi bật đang chạy: ', B(hiOn.slice(0, 4).map((r) => r.code).join(', ')), '; theo dõi tần suất để tránh bão hoà khi tăng ngân sách.');
     if (hiOff.length) li('Cân nhắc bật lại hoặc tái sử dụng thông điệp của content nổi bật đã dừng: ', B(hiOff.slice(0, 4).map((r) => r.code).join(', ')), '.');
     if (loOn.length) li('Rà soát content đang chạy có hiệu quả thấp: ', B(loOn.slice(0, 4).map((r) => r.code).join(', ')), ' — cân nhắc giảm ngân sách hoặc thay hình ảnh/tiêu đề.');
+    if (tyBest && tyBest.idx >= 1.15 && tyBest.shEng > tyBest.shSp) li('Tăng tỷ trọng ngân sách cho tuyến ', B(tyBest.t), ': đang chiếm ' + BD.n1(tyBest.shSp) + '% chi phí nhưng tạo ' + BD.n1(tyBest.shEng) + '% tương tác.');
+    if (tyWorst && tyWorst.t !== tyBest.t && tyWorst.idx < 0.85) li('Rà soát tuyến ', B(tyWorst.t), ' (' + BD.n2(tyWorst.idx) + ' lần trung bình): làm mới hình ảnh, mở đầu bài, hoặc chuyển ngân sách sang tuyến hiệu quả hơn.');
+    if (none && o.types.some((t) => t.t) && none.n) li('Gắn loại bài cho ' + BD.n0(none.n) + ' mã còn lại để phần so sánh theo tuyến bài đầy đủ hơn.');
     li('Dùng hướng thông điệp của ', B(top.code), ' làm mẫu cho các content mới trong cùng chương trình và A/B test phần mở đầu bài viết.');
     if (o.avg.has('Reach') && o.avg.size > 1) li('Content chạy Reach tối ưu cho hiển thị nên tỷ lệ tương tác thấp hơn Engage là bình thường; đánh giá nhóm này theo CPM và tần suất.');
     if (o.all.length > R.length) li(BD.n0(o.all.length - R.length) + ' content dưới ' + BD.n0(o.min) + ' lượt hiển thị chưa được xếp hạng; cần thêm dữ liệu trước khi kết luận.');
@@ -1469,7 +1613,7 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
     tb.replaceChildren(...rows.map((r, i) => {
       const tr = document.createElement('tr'); tr.dataset.key = r.code; sttTd(tr, i);
       td(tr, String(r.rank));
-      const cc = el$('td', 'l code'); cc.append(el$('span', '', r.code)); const cs = el$('span', 'bd-small'); cs.append(stEl(r.state), ' · ' + r.kind); cc.append(cs); tr.append(cc);
+      const cc = el$('td', 'l code'); cc.append(el$('span', '', r.code)); const cs = el$('span', 'bd-small'); cs.append(stEl(r.state), ' · ' + r.kind + (r.ctype ? ' · ' + r.ctype : '')); cc.append(cs); tr.append(cc);
       const m = el$('td', 'l msg', r.message || '—'); tr.append(m);
       td(tr, BD.n0(r.engagement)); td(tr, opt(r.er, pct));
       const ic = el$('td'); if (r.idx != null) ic.append(el$('span', 'bd-x2 ' + (r.idx >= 1 ? 'up' : 'down'), BD.n2(r.idx) + '×')); else ic.textContent = '—'; tr.append(ic);
@@ -1634,7 +1778,7 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
   for (const el of $$('#f-reset')) el.addEventListener('click', () => {
     dash.resetParams();
     dash.setParams({preset: '30d', ctypes: [], today: BD.iso(new Date()), ...BD.range('30d')});
-    BD.ui.dq = ''; BD.ui.cq = ''; BD.ui.pq = ''; BD.ui.dpA = null;
+    BD.ui.dq = ''; BD.ui.cq = ''; BD.ui.pq = ''; BD.ui.dpA = null; BD.ui.cty = '';
     for (const q of $$('.bd-q')) q.value = '';
     dash.draw('detail_body'); dash.draw('content_body'); dash.draw('camp_list'); dash.draw('dp_cal');
   });
@@ -1653,7 +1797,7 @@ dash.calc('content', {title: 'Hiệu quả theo content', description: 'Gộp qu
   const BODY = {detail: 'detail_body', content: 'content_body', review: 'rv_body'};
   for (const th of $$('[data-tbl] th[data-field]')) th.addEventListener('click', () => {
     const t = th.closest('[data-tbl]').dataset.tbl, k = th.dataset.field, s = BD.ui.sort[t];
-    BD.ui.sort[t] = s[0] === k ? [k, -s[1]] : [k, ['name', 'code', 'message', 'link', 'rank', 'grade'].includes(k) ? 1 : -1];
+    BD.ui.sort[t] = s[0] === k ? [k, -s[1]] : [k, ['name', 'code', 'message', 'link', 'rank', 'grade', 'ctype'].includes(k) ? 1 : -1];
     for (const x of th.parentElement.querySelectorAll('th')) x.setAttribute('aria-sort', 'none');
     th.setAttribute('aria-sort', BD.ui.sort[t][1] > 0 ? 'ascending' : 'descending');
     dash.draw(BODY[t]);
@@ -1738,6 +1882,8 @@ window.HUB = (() => {
   let ORD = null, OMETA = null, ometaAt = 0, ordTimer = null, USERS = null;
   const of = {st: '', prog: '', goal: '', mine: false, q: '', sort: ['ngay_order', -1]};
   const DEFAULT_PROGS = ['EPL', 'FTEL30', 'CTKD TV', 'Fgold', 'Internet', 'Camera', 'FPT Play'];
+  const CT_TYPES = ['Chương trình kinh doanh', 'Đại sứ', '30 khách VIP', 'Wrap'];
+  window.HUB_CT = {map: {}, types: CT_TYPES.slice(), canEdit: false, ver: 0, set: (codes, loai) => setCT(codes, loai)};
 
   /* ---------- tiện ích ---------- */
   let toastT = null;
@@ -1818,7 +1964,32 @@ window.HUB = (() => {
     } catch (e) { msg('#l-msg', e.message, true); }
     $('#l-go').disabled = false;
   };
+  async function loadCT() {
+    const C = window.HUB_CT;
+    C.canEdit = !!(USER && (USER.team || USER.admin));
+    try {
+      const j = await api('contentTypes');
+      C.map = j.map || {}; C.types = (j.types && j.types.length) ? j.types : CT_TYPES.slice();
+    } catch (e) { toast('Chưa tải được loại bài: ' + e.message, true); }
+    C.ver++; dash._render();
+  }
+  async function setCT(codes, loai) {
+    const C = window.HUB_CT, old = {};
+    for (const c of codes) { old[c] = C.map[c]; if (loai) C.map[c] = loai; else delete C.map[c]; }
+    if (loai && !C.types.includes(loai)) C.types.push(loai);
+    C.ver++; dash._render();
+    try {
+      const j = await api('setContentType', {codes: codes, loai: loai});
+      if (j.map) C.map = j.map; if (j.types) C.types = j.types;
+      C.ver++; dash._render();
+      toast(codes.join(', ') + (loai ? ': đã gắn loại "' + loai + '".' : ': đã bỏ loại bài.'));
+    } catch (e) {
+      for (const c of codes) { if (old[c]) C.map[c] = old[c]; else delete C.map[c]; }
+      C.ver++; dash._render(); toast(e.message, true); throw e;
+    }
+  }
   function logout(reason) {
+    window.HUB_CT.map = {}; window.HUB_CT.canEdit = false; window.HUB_CT.ver++;
     TOKEN = null; USER = null; ls.set('bah_token', null);
     clearInterval(ordTimer); ORD = null; OMETA = null; USERS = null;
     dash._stop();
@@ -1835,6 +2006,7 @@ window.HUB = (() => {
     for (const b of $$('.adm')) b.hidden = !USER.admin;
     $('#o-new').hidden = !canCreate();
     dash._start((q) => api('meta', q).then((j) => j.data));
+    loadCT();
     const h = location.hash.replace('#', '');
     setTab(['order', 'users'].includes(h) && (h !== 'users' || USER.admin) ? h : 'report');
   }
@@ -1956,6 +2128,7 @@ window.HUB = (() => {
       facts.push(BD.n0(m.engagement) + ' tương tác');
       if (m.engagement > 0) facts.push(BD.n0(vnd / m.engagement) + ' đ/tương tác');
       if (m.clicks != null) facts.push(BD.n0(m.clicks) + ' click');
+      if (m.leads > 0) facts.push(BD.n0(m.leads) + ' lead · ' + BD.short(vnd / m.leads) + ' đ/lead');
       mc.append(el('span', 'o-res', facts.join(' · ')));
       mc.append(el('span', 'o-hint', (m.live ? 'Meta: đang chạy' : 'Meta: đã dừng') + ' · ' + m.ads + ' quảng cáo · từ 01/08/2026'));
       if (m.live && o.trang_thai === 'Mới') mc.append(el('span', 'o-hint warn', 'Đã có quảng cáo chạy, cần cập nhật trạng thái'));
