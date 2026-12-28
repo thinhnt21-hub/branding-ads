@@ -534,7 +534,7 @@ window.dash = (() => {
         <h2 class="bd-h1">Tổng quan</h2>
         <details class="bd-i"><summary aria-label="Giải thích chỉ số">i</summary><div>
           <p><b>Lượt tiếp cận</b>: cộng tiếp cận của từng chiến dịch trong kỳ; một người xem nhiều chiến dịch được tính nhiều lần.</p>
-          <p><b>Lượt tương tác</b>: lượt tương tác với bài viết theo Meta (cảm xúc, bình luận, chia sẻ, lượt nhấp, lượt xem video).</p>
+          <p><b>Lượt tương tác</b>: cảm xúc (like) + bình luận + chia sẻ; không tính lượt xem, click vào bài và lưu bài.</p>
           <p><b>Lượt click</b>: tất cả lượt nhấp vào quảng cáo.</p>
           <p><b>Chi phí</b>: Meta tính bằng USD, quy đổi theo tỷ giá <b data-draw="fx">—</b> đ/USD.</p>
           <p>Bật "So sánh với kỳ trước" trong bộ chọn thời gian để xem % thay đổi so với kỳ liền trước có cùng số ngày.</p>
@@ -982,7 +982,7 @@ const metaRows = ({answer}) => {
     campaign_id: txt(r.campaign_id), adset_id: txt(r.adset_id), adset_name: r.adset_name || null, creative_id: txt(r.creative_id),
     objective: r.objective || null, opt_goal: r.optimization_goal || null, bid_strategy: r.bid_strategy || null,
     daily_budget: bud(r.daily_budget), lifetime_budget: bud(r.lifetime_budget), budget_remaining: r.budget_remaining == null ? null : num(r.budget_remaining),
-    spend: num(r.amount_spent), impressions: num(r.impressions), reach: num(r.reach), clicks: num(r.clicks), engagement: num(r.post_engagement)
+    spend: num(r.amount_spent), impressions: num(r.impressions), reach: num(r.reach), clicks: num(r.clicks), engagement: num(r.post_reaction) + num(r.comment) + num(r.post_shares)
   })).filter((r) => r.impressions > 0);
   return {data, columns: ['date', 'id', 'name', 'status', 'start', 'stop', 'campaign_id', 'adset_id', 'adset_name', 'creative_id', 'objective', 'opt_goal', 'bid_strategy',
     'daily_budget', 'lifetime_budget', 'budget_remaining', 'spend', 'impressions', 'reach', 'clicks', 'engagement'],
