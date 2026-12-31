@@ -403,7 +403,7 @@ window.dash = (() => {
     <div class="ah-brand"><span class="bd-logo" aria-hidden="true"><i></i><i></i><i></i></span><b>Branding Ads Hub</b></div>
     <form id="f-login" novalidate>
       <h1>Đăng nhập</h1>
-      <p class="ah-sub">Dùng email công ty @fpt.com. Hệ thống gửi mã 6 số vào hộp thư của bạn.</p>
+      <p class="ah-sub">Dùng email công ty @fpt.com (hoặc email đã được admin cấp quyền). Hệ thống gửi mã 6 số vào hộp thư của bạn.</p>
       <label class="ah-l" for="l-email">Email</label>
       <input class="ah-i" id="l-email" type="email" autocomplete="email" placeholder="ten@fpt.com" required>
       <div class="ah-code" id="l-code-wrap" hidden>
@@ -1941,7 +1941,7 @@ window.HUB = (() => {
   };
   const sendCode = async () => {
     const email = $('#l-email').value.trim().toLowerCase();
-    if (!/^[a-z0-9._%+-]+@fpt\.com$/.test(email)) { msg('#l-msg', 'Vui lòng nhập email @fpt.com.', true); return; }
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) { msg('#l-msg', 'Vui lòng nhập đúng địa chỉ email.', true); return; }
     $('#l-go').disabled = true; msg('#l-msg', 'Đang gửi mã…');
     try {
       await api('requestOtp', {email: email});
